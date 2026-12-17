@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="JaryqOff — reports of power, water and heating cuts in Osh districts">
+  <title>JaryqOff — Osh Outage Reports</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <p class="prompt">root@osh:~$ ./jaryqoff --city=osh --mode=report</p>
+    <h1>JaryqOff<span class="cursor" aria-hidden="true">_</span></h1>
+    <p class="subtitle">Power, water &amp; heating cuts in Osh districts</p>
+  </header>
+
+  <!-- Global data state: loading / error / empty / success -->
+  <div id="app-status" class="app-status" role="status" aria-live="polite"></div>
+
+  <main class="container">
+    <!-- FORM -->
+    <section class="panel panel-form" aria-labelledby="form-title">
+      <h2 id="form-title">&gt; NEW_REPORT</h2>
+      <form id="outage-form" novalidate>
+        <div class="field">
+          <label for="district">District</label>
+          <select id="district" name="district" required>
+            <option value="">-- select district --</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="type">Outage type</label>
+          <select id="type" name="type" required>
+            <option value="">-- select type --</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="hours">Hours without it</label>
+          <input id="hours" name="hours" type="number" min="0" step="0.5"
+                 inputmode="decimal" placeholder="e.g. 6" required>
+        </div>
+
+        <p class="preview">STATUS PREVIEW: <span id="status-preview" class="badge badge-none">—</span></p>
+
+        <button type="submit" id="submit-btn" class="btn">[ SUBMIT REPORT ]</button>
+
+        <div id="form-message" class="message" role="alert" aria-live="assertive" hidden></div>
+      </form>
+    </section>
+
+    <!-- SPECIAL RULE: TOP 3 WORST -->
+    <section class="panel panel-top3" aria-labelledby="top3-title">
+      <h2 id="top3-title">&gt; TOP_3_WORST_DISTRICTS</h2>
+      <p class="hint">Ranked by total hours without power, water or heating.</p>
+      <ol id="top3-list" class="top3-list"></ol>
+    </section>
+
+    <!-- TOTALS PER DISTRICT -->
+    <section class="panel panel-totals" aria-labelledby="totals-title">
+      <h2 id="totals-title">&gt; HOURS_LOST_BY_DISTRICT <small>(worst first)</small></h2>
+      <div class="table-wrap">
+        <table class="totals-table">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">District</th>
+              <th scope="col">Reports</th>
+              <th scope="col">Urgent</th>
+              <th scope="col">Hours</th>
+            </tr>
+          </thead>
+          <tbody id="totals-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ALL REPORTS -->
+    <section class="panel panel-list" aria-labelledby="list-title">
+      <h2 id="list-title">&gt; ALL_REPORTS <small>(newest first)</small></h2>
+      <ul id="reports-list" class="reports-list"></ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>JaryqOff &copy; 2026 — Final Exam Part 2</p>
+    <p>Made by <strong>Aidin Kalysbekov</strong></p>
+  </footer>
+
+  <!-- Supabase client from CDN (no build tools) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
