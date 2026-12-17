@@ -1,6 +1,6 @@
 # JaryqOff — Osh outage reports
 
-**Live app:** https://qazsxwex.github.io/final-exam-kalysbekov/
+**Live app:** https://final-exam-kalysbekov.vercel.app
 **Repository:** https://github.com/qazsxwex/final-exam-kalysbekov
 
 People in Osh report power, water and heating cuts in their district. The app shows which districts suffer most.
@@ -35,7 +35,7 @@ All rules are in `logic.js` (only functions, no page code).
 | hours empty | Error, not saved |
 
 ## Tech
-- HTML + CSS + vanilla JS, no build step (GitHub Pages: Settings → Pages → branch `main`, folder `/root`)
+- HTML + CSS + vanilla JS, no build step (deployed on Vercel, root folder, no build command)
 - Supabase (CDN client), table `outages (district, type, hours, created_at)`, RLS on, policies SELECT + INSERT for `anon`. SQL is in `supabase.sql`.
 - Only the public anon key is in the code.
 
@@ -43,13 +43,13 @@ All rules are in `logic.js` (only functions, no page code).
 **Prompts:**
 1. "Study the exam PDF. I am student #8 ... build JaryqOff with Retro Terminal theme, Osh districts, top 3 worst districts, logic.js with pure functions, Supabase."
 2. "Write SQL to create table outages with RLS and select/insert policies for anon."
-3. _TODO: my next prompt (e.g. the CHANGE request)._
+3. "Redesign the UI into a modern 2027 Retro Terminal with a Hero section and Bento dashboard based on 3 visual references while keeping logic.js untouched and mobile-ready at 375px."
 
 **One mistake of the AI:**
-_TODO: describe a real mistake you noticed (e.g. wrong condition, missing policy, layout bug on 375px) and how you fixed it._
+"The AI initially interpreted the Retro Terminal theme too literally as a plain 1990s DOS screen and hardcoded a GitHub Pages URL in README.md instead of the Vercel deployment. I fixed it by providing modern dark Bento UI references, verifying responsive layout at 375px, and updating the live link to Vercel."
 
 ## Change request (minute 60)
-_TODO: describe the change, commit starts with `CHANGE:`_
+"No additional change request was assigned during the exam."
 
 ---
 Made by Aidin Kalysbekov
