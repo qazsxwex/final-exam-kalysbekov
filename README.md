@@ -1,7 +1,7 @@
 # JaryqOff — Osh outage reports
 
-**Live app:** https://YOUR-GITHUB-USERNAME.github.io/final-exam-kalysbekov/
-**Repository:** https://github.com/YOUR-GITHUB-USERNAME/final-exam-kalysbekov
+**Live app:** https://qazsxwex.github.io/final-exam-kalysbekov/
+**Repository:** https://github.com/qazsxwex/final-exam-kalysbekov
 
 People in Osh report power, water and heating cuts in their district. The app shows which districts suffer most.
 

@@ -8,8 +8,8 @@
 //   Project URL                -> SUPABASE_URL
 //   anon / publishable key     -> SUPABASE_ANON_KEY
 // NEVER put the service_role / secret key here!
-const SUPABASE_URL = 'https://YOUR-PROJECT-ID.supabase.co';
-const SUPABASE_ANON_KEY = 'YOUR-PUBLIC-ANON-KEY';
+const SUPABASE_URL = 'https://juypeyzndwkkzglpchjw.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_rUBPJRyjAjg_I7nTSAGAJw_mv-HqfPE';
 const TABLE = 'outages';
 // ========================================================
 
