@@ -3,134 +3,251 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="JaryqOff — live reports of power, water and heating cuts in Osh districts">
-  <meta name="theme-color" content="#080d0a">
-  <title>JaryqOff — Osh Outage Reports</title>
+  <meta name="description" content="JaryqOff — Osh Outage Monitor for power, water and heating cuts">
+  <meta name="theme-color" content="#070908">
+  <title>JaryqOff — Osh Outage Monitor</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- ===== TOP BAR ===== -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">&#9670;</span>
-        <h1 class="brand-name">JaryqOff<span class="cursor" aria-hidden="true">_</span></h1>
-        <span class="chip chip-dim">OS-312</span>
-      </div>
+  <!-- ===== NAVBAR (Ref 1) ===== -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#home" class="brand">
+        <span class="brand-icon" aria-hidden="true">⚡</span>
+        <span class="brand-name">JaryqOff<span class="brand-dot">_</span></span>
+      </a>
 
-      <p class="sys-line">
-        <span class="pulse" aria-hidden="true"></span>
-        LIVE REPORTING SYSTEM <span class="sep">//</span> OSH CITY
-      </p>
+      <nav class="nav-pills" aria-label="Primary navigation">
+        <a href="#home" class="nav-link is-active">Home</a>
+        <a href="#dashboard" class="nav-link">Dashboard</a>
+        <a href="#top3" class="nav-link">Top 3</a>
+        <a href="#report" class="nav-link">Report</a>
+      </nav>
 
-      <div class="sys-meta">
-        <span id="clock" class="meta-item" aria-label="Current time in Osh">--:--:--</span>
-        <span id="db-status" class="meta-item db-status" data-state="connecting">
-          <span class="dot" aria-hidden="true"></span><span>DB: CONNECTING</span>
+      <div class="nav-actions">
+        <span id="db-status" class="status-pill" data-state="connecting">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text">DB: SYNC</span>
         </span>
+        <a href="#report" class="cta-pill cta-pill--sm">
+          <span>Report Outage</span>
+          <span class="cta-arrow" aria-hidden="true">→</span>
+        </a>
       </div>
     </div>
   </header>
 
-  <section class="hero">
-    <p class="hero-prompt">root@osh:~$ ./jaryqoff --monitor --region=osh</p>
-    <h2 class="hero-title">Power, water &amp; heating cuts — <span class="accent">live</span></h2>
-    <p class="hero-sub">Report an outage in your district. The system ranks the districts that suffer most.</p>
+  <!-- ===== HERO SECTION (Ref 1) ===== -->
+  <section id="home" class="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+
+    <!-- Subtle floating Osh outage background tokens -->
+    <div class="hero-floaters" aria-hidden="true">
+      <span class="floater f1">OSH-01</span>
+      <span class="floater f2">220V</span>
+      <span class="floater f3">⚡ 0kW</span>
+      <span class="floater f4">🔥 HEAT</span>
+      <span class="floater f5">💧 H2O</span>
+      <span class="floater f6">-4h</span>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-eyebrow">
+        <span class="pulse" aria-hidden="true"></span>
+        <span>RETRO_TERMINAL // OSH_GRID</span>
+        <span class="eyebrow-tag">LIVE</span>
+      </div>
+
+      <h1 class="hero-title">
+        Osh Outage Monitor<br>
+        <span class="hero-title-glow">Track Power, Water &amp; Heat</span>
+      </h1>
+
+      <p class="hero-sub">
+        Real-time citizen reports across Osh districts. Spot urgent cuts instantly and track the top 3 worst-affected areas.
+      </p>
+
+      <ul class="hero-specs">
+        <li><span class="spec-dot" aria-hidden="true"></span>Osh City Districts</li>
+        <li><span class="spec-dot" aria-hidden="true"></span>&gt;4h or Heating = Urgent</li>
+        <li><span class="spec-dot" aria-hidden="true"></span>Top 3 Leaderboard</li>
+      </ul>
+
+      <div class="hero-cta">
+        <a href="#report" class="cta-pill">
+          <span>Report an Outage</span>
+          <span class="cta-arrow" aria-hidden="true">→</span>
+        </a>
+        <a href="#dashboard" class="ghost-pill">Live Dashboard</a>
+      </div>
+    </div>
   </section>
 
-  <!-- Global data state: loading / error / empty / success (managed by app.js) -->
-  <div id="app-status" class="app-status" role="status" aria-live="polite"></div>
-
-  <main class="dashboard">
-    <!-- ===== FORM ===== -->
-    <section class="card card-form" aria-labelledby="form-title">
-      <div class="card-head">
-        <h2 id="form-title" class="card-title"><span class="card-idx">01</span> New report</h2>
-        <span class="chip chip-live"><span class="pulse" aria-hidden="true"></span>INPUT</span>
+  <!-- ===== DASHBOARD & BENTO GRID (Ref 2 & 3) ===== -->
+  <main id="dashboard" class="dashboard-wrap">
+    <div class="dash-header">
+      <div>
+        <span class="dash-kicker">OS-312 // REAL-TIME TELEMETRY</span>
+        <h2 class="dash-title">Osh Grid — Live Dashboard</h2>
       </div>
+      <div class="dash-meta">
+        <span id="clock" class="mono-pill" aria-label="Current time in Osh">--:--:-- OSH</span>
+        <span class="mono-pill mono-pill--live"><span class="pulse" aria-hidden="true"></span>STATUS: ONLINE</span>
+      </div>
+    </div>
 
-      <form id="outage-form" novalidate>
-        <div class="field">
-          <label for="district"><span class="lbl-idx">[01]</span> District</label>
-          <select id="district" name="district" required>
-            <option value="">— select district —</option>
-          </select>
+    <!-- Global data state: loading / error / empty / success (managed by app.js) -->
+    <div id="app-status" class="app-status" role="status" aria-live="polite"></div>
+
+    <!-- 4 KPI CARDS (Ref 2 & 3) -->
+    <section class="kpi-grid" aria-label="Key metrics">
+      <article class="kpi-card kpi-card--accent">
+        <div class="kpi-top">
+          <span class="kpi-label">Worst District #1</span>
+          <span class="kpi-icon" aria-hidden="true">▲</span>
         </div>
+        <div id="kpi-worst-district" class="kpi-value kpi-value--text">—</div>
+        <div id="kpi-worst-hours" class="kpi-sub">No outage data yet</div>
+      </article>
 
-        <div class="field">
-          <label for="type"><span class="lbl-idx">[02]</span> Outage type</label>
-          <select id="type" name="type" required>
-            <option value="">— select type —</option>
-          </select>
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Hours Lost</span>
+          <span class="kpi-icon" aria-hidden="true">◷</span>
         </div>
+        <div id="kpi-total-hours" class="kpi-value">0 h</div>
+        <div id="kpi-districts-count" class="kpi-sub">0 districts affected</div>
+      </article>
 
-        <div class="field">
-          <label for="hours"><span class="lbl-idx">[03]</span> Hours without it</label>
-          <input id="hours" name="hours" type="number" min="0" step="0.5"
-                 inputmode="decimal" placeholder="e.g. 6" required>
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Urgent Incidents</span>
+          <span class="badge badge-urgent">URGENT</span>
         </div>
+        <div id="kpi-urgent-count" class="kpi-value kpi-value--danger">0</div>
+        <div id="kpi-urgent-note" class="kpi-sub">&gt;4h or any Heating cut</div>
+      </article>
 
-        <div class="preview">
-          <span class="preview-label">LIVE STATUS</span>
-          <span id="status-preview" class="badge badge-none">—</span>
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Reports</span>
+          <span class="kpi-icon" aria-hidden="true">#</span>
         </div>
-
-        <button type="submit" id="submit-btn" class="btn">[ SUBMIT REPORT ]</button>
-
-        <div id="form-message" class="message" role="alert" aria-live="assertive" hidden></div>
-      </form>
-
-      <p class="rules-hint">RULE: &gt; 4 h = <b class="t-urgent">URGENT</b> · Heating = <b class="t-urgent">URGENT</b> · else <b class="t-normal">NORMAL</b></p>
+        <div id="kpi-total-reports" class="kpi-value">0</div>
+        <div id="kpi-normal-count" class="kpi-sub">0 normal reports</div>
+      </article>
     </section>
 
-    <!-- ===== SPECIAL RULE: TOP 3 WORST ===== -->
-    <section class="card card-top3" aria-labelledby="top3-title">
-      <div class="card-head">
-        <h2 id="top3-title" class="card-title"><span class="card-idx">02</span> Top 3 worst districts</h2>
-        <span class="chip chip-danger"><span class="pulse" aria-hidden="true"></span>CRITICAL</span>
-      </div>
-      <p class="hint">Critical nodes ranked by total hours without power, water or heating.</p>
-      <ol id="top3-list" class="top3-list"></ol>
+    <!-- BENTO ROW 1: FORM + TOP 3 -->
+    <section class="bento-grid">
+      <!-- LEFT: NEW OUTAGE REPORT -->
+      <article id="report" class="bento-card" aria-labelledby="form-title">
+        <div class="card-head">
+          <div>
+            <span class="card-kicker">[01] CITIZEN INPUT</span>
+            <h3 id="form-title" class="card-title">New Outage Report</h3>
+          </div>
+          <span class="chip chip-live"><span class="pulse" aria-hidden="true"></span>READY</span>
+        </div>
+
+        <form id="outage-form" novalidate>
+          <div class="field">
+            <label for="district"><span class="lbl-idx">[01]</span> District</label>
+            <select id="district" name="district" required>
+              <option value="">— select Osh district —</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="type"><span class="lbl-idx">[02]</span> Outage type</label>
+            <select id="type" name="type" required>
+              <option value="">— select type —</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="hours"><span class="lbl-idx">[03]</span> Hours without it</label>
+            <input id="hours" name="hours" type="number" min="0" step="0.5"
+                   inputmode="decimal" placeholder="e.g. 6" required>
+          </div>
+
+          <div class="preview">
+            <span class="preview-label">LIVE STATUS PREVIEW</span>
+            <span id="status-preview" class="badge badge-none">—</span>
+          </div>
+
+          <button type="submit" id="submit-btn" class="btn-submit">
+            <span>Submit Outage Report</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <div id="form-message" class="message" role="alert" aria-live="assertive" hidden></div>
+        </form>
+
+        <p class="rules-hint">RULE: hours &gt; 4 = <b class="t-urgent">URGENT</b> · Heating = <b class="t-urgent">URGENT</b> · else <b class="t-normal">NORMAL</b></p>
+      </article>
+
+      <!-- RIGHT: SPECIAL RULE TOP 3 WORST DISTRICTS -->
+      <article id="top3" class="bento-card bento-card--danger" aria-labelledby="top3-title">
+        <div class="card-head">
+          <div>
+            <span class="card-kicker">[02] SPECIAL RULE</span>
+            <h3 id="top3-title" class="card-title">Top 3 Worst Districts</h3>
+          </div>
+          <span class="chip chip-danger"><span class="pulse" aria-hidden="true"></span>CRITICAL</span>
+        </div>
+        <p class="card-hint">Ranked by total outage hours lost across all reports.</p>
+        <ol id="top3-list" class="top3-list"></ol>
+      </article>
     </section>
 
-    <!-- ===== TOTALS PER DISTRICT ===== -->
-    <section class="card card-totals" aria-labelledby="totals-title">
-      <div class="card-head">
-        <h2 id="totals-title" class="card-title"><span class="card-idx">03</span> Hours lost by district</h2>
-        <span class="chip chip-dim">WORST FIRST</span>
-      </div>
-      <div class="table-wrap">
-        <table class="totals-table">
-          <thead>
-            <tr>
-              <th scope="col">#</th>
-              <th scope="col">District</th>
-              <th scope="col" class="num">Rep.</th>
-              <th scope="col" class="num">Urg.</th>
-              <th scope="col" class="num">Hours</th>
-            </tr>
-          </thead>
-          <tbody id="totals-body"></tbody>
-        </table>
-      </div>
-    </section>
+    <!-- BENTO ROW 2: DISTRICT SUMMARY TABLE + RECENT REPORTS -->
+    <section class="bento-grid bento-grid--bottom">
+      <article class="bento-card" aria-labelledby="totals-title">
+        <div class="card-head">
+          <div>
+            <span class="card-kicker">[03] RANKING</span>
+            <h3 id="totals-title" class="card-title">Hours Lost by District</h3>
+          </div>
+          <span class="chip chip-dim">WORST FIRST</span>
+        </div>
+        <div class="table-wrap">
+          <table class="totals-table">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">District</th>
+                <th scope="col" class="num">Rep.</th>
+                <th scope="col" class="num">Urg.</th>
+                <th scope="col" class="num">Hours</th>
+              </tr>
+            </thead>
+            <tbody id="totals-body"></tbody>
+          </table>
+        </div>
+      </article>
 
-    <!-- ===== ALL REPORTS ===== -->
-    <section class="card card-list" aria-labelledby="list-title">
-      <div class="card-head">
-        <h2 id="list-title" class="card-title"><span class="card-idx">04</span> All reports</h2>
-        <span class="chip chip-live"><span class="pulse" aria-hidden="true"></span>LIVE · NEWEST FIRST</span>
-      </div>
-      <ul id="reports-list" class="reports-list"></ul>
+      <article class="bento-card" aria-labelledby="list-title">
+        <div class="card-head">
+          <div>
+            <span class="card-kicker">[04] INCIDENT LOG</span>
+            <h3 id="list-title" class="card-title">Recent Reports</h3>
+          </div>
+          <span class="chip chip-live"><span class="pulse" aria-hidden="true"></span>NEWEST FIRST</span>
+        </div>
+        <ul id="reports-list" class="reports-list"></ul>
+      </article>
     </section>
   </main>
 
   <footer class="footer">
-    <p>&copy; 2026 JaryqOff — Final Exam Part 2 · Made by <strong>Aidin Kalysbekov</strong></p>
-    <p class="footer-meta">v1.2.0 <span class="sep">//</span> RETRO_SYS_2027 <span class="sep">//</span> <span class="t-normal">STATUS_OK</span></p>
+    <div class="footer-inner">
+      <p class="footer-copy">JaryqOff &copy; 2026 — Final Exam Part 2 · Built by <strong>Aidin Kalysbekov</strong></p>
+      <p class="footer-meta">v2.0.0 <span class="sep">//</span> RETRO_TERMINAL_2027 <span class="sep">//</span> <span class="t-normal">STATUS_OK</span></p>
+    </div>
   </footer>
 
   <!-- Supabase client from CDN (no build tools) -->
@@ -138,76 +255,43 @@
   <script src="logic.js"></script>
   <script src="app.js"></script>
   <script>
-    /* Decorative UI enhancements only: clock, DB status chip, type icons, top-3 bars */
+    /* UI shell helpers only: Osh clock & DB pill sync (zero business logic) */
     (function () {
       const clock = document.getElementById('clock');
       const dbStatus = document.getElementById('db-status');
       const appStatus = document.getElementById('app-status');
-      const dashboard = document.querySelector('.dashboard');
-      const ICONS = { Electricity: '⚡', Water: '💧', Heating: '🔥' };
 
       function tick() {
+        if (!clock) return;
         clock.textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Bishkek' }) + ' OSH';
       }
 
-      function updateDb() {
+      function syncDbPill() {
+        if (!dbStatus || !appStatus) return;
         const c = appStatus.className;
         let state = 'connecting';
-        let text = 'CONNECTING';
-        if (c.includes('error')) { state = 'offline'; text = 'OFFLINE'; }
-        else if (c.includes('success') || c.includes('empty')) { state = 'online'; text = 'CONNECTED'; }
+        let label = 'DB: SYNC';
+        if (c.includes('error')) { state = 'offline'; label = 'DB: ERROR'; }
+        else if (c.includes('success') || c.includes('empty')) { state = 'online'; label = 'DB: LIVE'; }
         dbStatus.dataset.state = state;
-        dbStatus.lastElementChild.textContent = 'DB: ' + text;
+        const txt = dbStatus.querySelector('.status-text');
+        if (txt) txt.textContent = label;
       }
 
-      function decorateReports() {
-        document.querySelectorAll('.report:not([data-ui])').forEach(function (li) {
-          li.dataset.ui = '1';
-          const main = li.querySelector('.report-main');
-          const meta = li.querySelector('.report-meta');
-          const type = Object.keys(ICONS).find(function (t) {
-            return main && main.textContent.includes(' — ' + t + ' — ');
-          });
-          if (!type || !meta) return;
-          const chip = document.createElement('span');
-          chip.className = 'type-chip type-' + type.toLowerCase();
-          chip.textContent = ICONS[type] + ' ' + type;
-          meta.prepend(chip);
+      const links = Array.from(document.querySelectorAll('.nav-link'));
+      links.forEach(function (link) {
+        link.addEventListener('click', function () {
+          links.forEach(function (l) { l.classList.remove('is-active'); });
+          link.classList.add('is-active');
         });
-      }
-
-      function decorateTop3() {
-        const items = document.querySelectorAll('.top3-item');
-        if (!items.length) return;
-        const hours = Array.from(items).map(function (li) {
-          const h = li.querySelector('.top3-hours');
-          return h ? parseFloat(h.textContent.replace(/,/g, '')) || 0 : 0;
-        });
-        const max = Math.max.apply(null, hours) || 1;
-        items.forEach(function (li, i) {
-          if (li.querySelector('.top3-bar')) return;
-          const bar = document.createElement('div');
-          bar.className = 'top3-bar';
-          const fill = document.createElement('span');
-          fill.style.width = Math.max(4, Math.round((hours[i] / max) * 100)) + '%';
-          bar.appendChild(fill);
-          li.appendChild(bar);
-        });
-      }
-
-      const dashObserver = new MutationObserver(decorate);
-      function decorate() {
-        dashObserver.disconnect();
-        decorateReports();
-        decorateTop3();
-        dashObserver.observe(dashboard, { childList: true, subtree: true });
-      }
+      });
 
       tick();
       setInterval(tick, 1000);
-      updateDb();
-      decorate();
-      new MutationObserver(updateDb).observe(appStatus, { attributes: true, attributeFilter: ['class'] });
+      syncDbPill();
+      if (appStatus) {
+        new MutationObserver(syncDbPill).observe(appStatus, { attributes: true, attributeFilter: ['class'] });
+      }
     })();
   </script>
 </body>

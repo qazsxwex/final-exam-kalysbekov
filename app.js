@@ -20,6 +20,8 @@ const db = isConfigured && window.supabase
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
 
+const TYPE_ICONS = { Electricity: '⚡', Water: '💧', Heating: '🔥' };
+
 // ---- DOM ----
 const form = document.getElementById('outage-form');
 const districtSelect = document.getElementById('district');
@@ -32,6 +34,15 @@ const appStatus = document.getElementById('app-status');
 const top3List = document.getElementById('top3-list');
 const totalsBody = document.getElementById('totals-body');
 const reportsList = document.getElementById('reports-list');
+
+// KPI DOM
+const kpiWorstDistrict = document.getElementById('kpi-worst-district');
+const kpiWorstHours = document.getElementById('kpi-worst-hours');
+const kpiTotalHours = document.getElementById('kpi-total-hours');
+const kpiDistrictsCount = document.getElementById('kpi-districts-count');
+const kpiUrgentCount = document.getElementById('kpi-urgent-count');
+const kpiTotalReports = document.getElementById('kpi-total-reports');
+const kpiNormalCount = document.getElementById('kpi-normal-count');
 
 let outages = [];
 
@@ -73,12 +84,22 @@ function showFormMessage(type, text) {
   formMessage.className = 'message ' + type;
   formMessage.textContent = text;
   if (type === 'success') {
-    messageTimer = setTimeout(function () { formMessage.hidden = true; }, 4000);
+    messageTimer = setTimeout(function () { formMessage.hidden = true; }, 4500);
   }
 }
 
 function emptyItem(text) {
   return el('li', 'empty-text', text);
+}
+
+function setSubmitBusy(busy) {
+  submitBtn.disabled = busy;
+  const label = submitBtn.querySelector('span');
+  if (label) {
+    label.textContent = busy ? 'Saving report...' : 'Submit Outage Report';
+  } else {
+    submitBtn.textContent = busy ? '[ SAVING... ]' : '[ SUBMIT REPORT ]';
+  }
 }
 
 // ---- init dropdowns from logic.js data ----
@@ -115,6 +136,30 @@ function updatePreview() {
 }
 
 // ---- render ----
+function renderKPIs() {
+  if (!kpiWorstDistrict) return;
+  const totals = totalHoursByDistrict(outages);
+  const top = getTopWorstDistricts(outages, 1);
+
+  if (top.length > 0) {
+    kpiWorstDistrict.textContent = top[0].district;
+    kpiWorstHours.textContent = fmtHours(top[0].totalHours) + ' lost · ' + top[0].reports + ' report(s)';
+  } else {
+    kpiWorstDistrict.textContent = '—';
+    kpiWorstHours.textContent = 'No outage data yet';
+  }
+
+  const totalHours = totals.reduce(function (sum, d) { return sum + d.totalHours; }, 0);
+  const urgentCount = outages.filter(isUrgent).length;
+  const normalCount = outages.length - urgentCount;
+
+  kpiTotalHours.textContent = fmtHours(Math.round(totalHours * 100) / 100);
+  kpiDistrictsCount.textContent = totals.length + ' district(s) affected';
+  kpiUrgentCount.textContent = String(urgentCount);
+  kpiTotalReports.textContent = String(outages.length);
+  kpiNormalCount.textContent = normalCount + ' normal report(s)';
+}
+
 function renderTop3() {
   top3List.replaceChildren();
   const top = getTopWorstDistricts(outages, 3);
@@ -122,13 +167,21 @@ function renderTop3() {
     top3List.appendChild(emptyItem('No data yet — no district has lost hours.'));
     return;
   }
+  const max = top[0].totalHours || 1;
   top.forEach(function (d, i) {
     const li = el('li', 'top3-item rank-' + (i + 1));
     li.appendChild(el('span', 'top3-rank', '#' + (i + 1)));
     const name = el('span', 'top3-name', d.district);
-    name.appendChild(el('span', 'top3-meta', d.reports + ' report(s), ' + d.urgent + ' urgent'));
+    name.appendChild(el('span', 'top3-meta', d.reports + ' report(s) · ' + d.urgent + ' urgent'));
     li.appendChild(name);
     li.appendChild(el('span', 'top3-hours', fmtHours(d.totalHours)));
+
+    const bar = el('div', 'top3-bar');
+    const fill = el('span');
+    fill.style.width = Math.max(4, Math.round((d.totalHours / max) * 100)) + '%';
+    bar.appendChild(fill);
+    li.appendChild(bar);
+
     top3List.appendChild(li);
   });
 }
@@ -173,14 +226,26 @@ function renderList() {
   sortNewestFirst(outages).forEach(function (o) {
     const status = getStatus(o.type, o.hours);
     const li = el('li', 'report' + (status === 'Urgent' ? ' urgent' : ''));
-    li.appendChild(el('span', 'report-main', o.district + ' — ' + o.type + ' — ' + fmtHours(o.hours)));
-    li.appendChild(badge(status));
-    li.appendChild(el('span', 'report-meta', formatDate(o.created_at)));
+
+    const topRow = el('div', 'report-top');
+    const typeClass = 'type-chip type-' + String(o.type || '').toLowerCase();
+    const icon = TYPE_ICONS[o.type] || '•';
+    topRow.appendChild(el('span', typeClass, icon + ' ' + o.type));
+    topRow.appendChild(badge(status));
+    li.appendChild(topRow);
+
+    const bodyRow = el('div', 'report-body');
+    bodyRow.appendChild(el('span', 'report-main', o.district));
+    bodyRow.appendChild(el('span', 'report-hours', fmtHours(o.hours)));
+    li.appendChild(bodyRow);
+
+    li.appendChild(el('span', 'report-meta', formatDate(o.created_at) || 'Just now'));
     reportsList.appendChild(li);
   });
 }
 
 function renderAll() {
+  renderKPIs();
   renderTop3();
   renderTotals();
   renderList();
@@ -212,7 +277,7 @@ async function loadOutages() {
   if (outages.length === 0) {
     setAppStatus('empty', 'EMPTY: no outage reports in the database yet.');
   } else {
-    setAppStatus('success', 'OK: ' + outages.length + ' report(s) loaded.');
+    setAppStatus('success', 'OK: ' + outages.length + ' report(s) loaded from Supabase.');
   }
   renderAll();
 }
@@ -241,13 +306,11 @@ async function handleSubmit(event) {
     return;
   }
 
-  submitBtn.disabled = true;
-  submitBtn.textContent = '[ SAVING... ]';
+  setSubmitBusy(true);
 
   const { data, error } = await db.from(TABLE).insert([result.value]).select();
 
-  submitBtn.disabled = false;
-  submitBtn.textContent = '[ SUBMIT REPORT ]';
+  setSubmitBusy(false);
 
   if (error) {
     console.error(error);
@@ -258,7 +321,7 @@ async function handleSubmit(event) {
   const saved = (data && data[0]) || Object.assign({ created_at: new Date().toISOString() }, result.value);
   outages.unshift(saved);
   renderAll();
-  setAppStatus('success', 'OK: ' + outages.length + ' report(s) loaded.');
+  setAppStatus('success', 'OK: ' + outages.length + ' report(s) loaded from Supabase.');
 
   const status = getStatus(saved.type, saved.hours);
   showFormMessage('success', 'SAVED: ' + saved.district + ' / ' + saved.type + ' / ' +
